@@ -1,337 +1,953 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maintenance Mode</title>
-    <meta name="description" content="Our site is currently undergoing maintenance to improve your experience. Please check back soon.">
+    <title>Down for maintenance</title>
+    <meta name="description" content="This site is down for scheduled maintenance and will be back shortly.">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#000000">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#eeeff1" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#18191c" media="(prefers-color-scheme: dark)">
     <meta name="author" content="thinkdj">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        /* -- CSS Variables -- */
-        :root {
-            --primary:        #6366f1;
-            --primary-glow:   rgba(99, 102, 241, 0.25);
-            --bg:             #f0f4ff;
-            --card-bg:        #ffffff;
-            --text-heading:   #1e293b;
-            --text-body:      #64748b;
-            --track-bg:       #e2e8f0;
-            --border:         rgba(0,0,0,0.06);
-            --shadow:         0 20px 60px -10px rgba(99,102,241,0.18), 0 4px 16px rgba(0,0,0,0.08);
-            --toggle-bg:      #e2e8f0;
-            --toggle-icon-bg: #ffffff;
-            --toggle-shadow:  0 2px 6px rgba(0,0,0,0.15);
-            --radius:         20px;
-            --transition:     0.3s ease;
-        }
+    <meta property="og:title" content="Down for maintenance">
+    <meta property="og:description" content="This site is down for scheduled maintenance and will be back shortly.">
+    <meta property="og:type" content="website">
+    <link rel="icon" id="favicon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7.5'/><path d='M8 8 5.5 6M8 8l2.5-4' stroke='%23fff' stroke-width='1.7' stroke-linecap='round'/></svg>">
 
-        [data-theme="dark"] {
-            --bg:             #0d1117;
-            --card-bg:        #161b22;
-            --text-heading:   #f0f6fc;
-            --text-body:      #8b949e;
-            --track-bg:       #21262d;
-            --border:         rgba(255,255,255,0.06);
-            --shadow:         0 20px 60px -10px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.4);
-            --toggle-bg:      #30363d;
-            --toggle-icon-bg: #6366f1;
-            --toggle-shadow:  0 2px 6px rgba(0,0,0,0.4);
-        }
+    <!-- ============================================================
+         CONFIGURE HERE. Every value is optional.
+         URL parameters override these, e.g.
+           ?site=example.com&eta=2026-10-24T03:00:00Z&status=https://status.example.com
+         except `site`: once set here it is pinned and ?site= is ignored,
+         so a self-hosted copy can never redirect visitors anywhere else.
+         ============================================================ -->
+    <script>
+        window.OOPS_CONFIG = {
+            site:    '',                               // "example.com" — enables auto-return when it's back
+            title:   "We're making improvements.",
+            message: "This site is down for scheduled maintenance and will be back shortly.",
+            eta:     '',                               // ISO 8601 with a timezone, e.g. "2026-10-24T03:00:00Z", or Unix seconds
+            status:  '',                               // https://status.example.com
+            contact: '',                               // hello@example.com or https://example.com/contact
+            retry:   true,                             // check the site and send visitors back automatically when it's up
+            retrySeconds: 30,                          // 10 to 3600
+            probe:   '/favicon.ico'                    // an image on your site; it must fail while you're down and load once you're up
+        };
+    </script>
 
-        /* -- Reset & Base -- */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html { height: 100%; }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background-color: var(--bg);
-            padding: clamp(1rem, 4vw, 2rem);
-            transition: background-color var(--transition);
-            position: relative;
-        }
-
-        /* -- Background decoration -- */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(ellipse 60% 50% at 20% 20%, var(--primary-glow), transparent),
-                radial-gradient(ellipse 50% 40% at 80% 80%, var(--primary-glow), transparent);
-            pointer-events: none;
-            z-index: 0;
-            transition: opacity var(--transition);
-        }
-
-        /* -- Dark Mode Toggle -- */
-        .theme-toggle {
-            position: fixed;
-            top: clamp(0.75rem, 2vw, 1.25rem);
-            right: clamp(0.75rem, 2vw, 1.25rem);
-            z-index: 100;
-            background: var(--toggle-bg);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            padding: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            box-shadow: var(--toggle-shadow);
-            transition: background var(--transition), box-shadow var(--transition), border-color var(--transition);
-            outline: none;
-        }
-
-        .theme-toggle:focus-visible {
-            outline: 2px solid var(--primary);
-            outline-offset: 2px;
-        }
-
-        .theme-toggle:hover {
-            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
-        }
-
-        .toggle-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--toggle-icon-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            transition: background var(--transition), transform var(--transition);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-        }
-
-        .theme-toggle:hover .toggle-icon {
-            transform: rotate(20deg);
-        }
-
-        /* -- Card -- */
-        .container {
-            position: relative;
-            z-index: 1;
-            text-align: center;
-            width: 100%;
-            max-width: min(520px, 100%);
-            padding: clamp(1.75rem, 5vw, 3rem) clamp(1.5rem, 5vw, 2.75rem);
-            border-radius: var(--radius);
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-            transition: background var(--transition), box-shadow var(--transition), border-color var(--transition);
-        }
-
-        /* -- Logo / Emoji -- */
-        .logo {
-            font-size: clamp(2.5rem, 8vw, 3.5rem);
-            margin-bottom: clamp(1rem, 3vw, 1.75rem);
-            display: inline-block;
-            animation: float 4s ease-in-out infinite;
-            filter: drop-shadow(0 4px 12px var(--primary-glow));
-        }
-
-        /* -- Badge -- */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--primary-glow);
-            color: var(--primary);
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 4px 12px;
-            border-radius: 50px;
-            margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
-        }
-
-        .badge-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--primary);
-            animation: pulse 1.8s ease-in-out infinite;
-        }
-
-        /* -- Heading -- */
-        h1 {
-            font-size: clamp(1.4rem, 4vw, 2rem);
-            font-weight: 600;
-            color: var(--text-heading);
-            margin-bottom: clamp(0.75rem, 2vw, 1.1rem);
-            line-height: 1.25;
-            letter-spacing: -0.02em;
-            transition: color var(--transition);
-        }
-
-        /* -- Body text -- */
-        p {
-            font-size: clamp(0.875rem, 2.5vw, 1rem);
-            color: var(--text-body);
-            line-height: 1.7;
-            margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
-            transition: color var(--transition);
-        }
-
-        /* -- Progress -- */
-        .progress-container {
-            width: 100%;
-            height: 5px;
-            background: var(--track-bg);
-            border-radius: 99px;
-            overflow: hidden;
-            transition: background var(--transition);
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 45%;
-            background: linear-gradient(90deg, var(--primary), #818cf8);
-            border-radius: 99px;
-            animation: sweep 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-
-        /* -- Divider -- */
-        .divider {
-            width: 40px;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary), #818cf8);
-            border-radius: 99px;
-            margin: clamp(1.25rem, 3vw, 1.75rem) auto;
-        }
-
-        /* -- Footer note -- */
-        .footer-note {
-            font-size: 0.78rem;
-            color: var(--text-body);
-            opacity: 0.7;
-            margin-top: clamp(1.25rem, 3vw, 1.75rem);
-            transition: color var(--transition);
-        }
-
-        /* -- Keyframes -- */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(28px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0)   scale(1); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50%       { transform: translateY(-10px); }
-        }
-
-        @keyframes sweep {
-            0%   { transform: translateX(-120%); }
-            100% { transform: translateX(320%); }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50%       { opacity: 0.5; transform: scale(0.75); }
-        }
-
-        /* -- Responsive tweaks -- */
-        @media (max-width: 400px) {
-            .container { border-radius: 14px; }
-        }
-
-        @media (min-width: 768px) {
-            .container { max-width: 500px; }
-        }
-
-        /* -- Reduced motion -- */
-        @media (prefers-reduced-motion: reduce) {
-            .logo, .progress-bar, .badge-dot { animation: none; }
-            .container { animation: none; }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Dark / Light mode toggle -->
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-        <span class="toggle-icon" id="toggleIcon">🌙</span>
-    </button>
-
-    <div class="container" role="main">
-        <div class="logo" aria-hidden="true">⌛</div>
-
-        <div class="badge" style="display:none">
-            <span class="badge-dot"></span>
-            In Progress
-        </div>
-
-        <h1>We're making improvements</h1>
-
-        <div class="divider" aria-hidden="true"></div>
-
-        <p>Our site is currently undergoing maintenance to improve your experience. We'll be back online shortly.</p>
-
-        <div class="progress-container" role="progressbar" aria-label="Maintenance progress" aria-valuetext="In progress">
-            <div class="progress-bar"></div>
-        </div>
-
-        <p class="footer-note" style="display:none">Expected downtime: a few hours</p>
-    </div>
-
+    <!-- Apply a saved theme before first paint (no flash) -->
     <script>
         (function () {
-            const html        = document.documentElement;
-            const btn         = document.getElementById('themeToggle');
-            const icon        = document.getElementById('toggleIcon');
-            const STORAGE_KEY = 'theme-preference';
+            var t = new URLSearchParams(location.search).get('theme');
+            try { t = t || localStorage.getItem('theme-preference'); } catch (_) {}
+            if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+        })();
+    </script>
 
-            // Determine initial theme: stored preference → system preference → light
-            function getSystemTheme() {
-                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    <style>
+        /* ==========================================================
+           Design system — see DESIGN.md
+           The clock sign on a shop door, set to the time you'll be back.
+           One bold object (the dial), quiet type around it, color only for state.
+           ========================================================== */
+        :root {
+            /* color (light values first: browsers without light-dark() stay on these) */
+            --paper:    #eeeff1;
+            --ink:      #0d0e10;
+            --muted:    #5d6168;
+            --line:     #d3d5da;
+            --rim:      #000;
+            --late-ink: #b23c0a;     /* overdue as text: AA on paper */
+            --face:     #000;        /* the dial is black in both themes */
+            --work:     #ffc400;     /* signal yellow: maintenance */
+            --late:     #ff5c1a;     /* signal orange: overdue */
+            --up:       #10a957;     /* signal green: back online */
+            --signal:   var(--work);
+
+            /* type: signage face for display, the platform face for reading */
+            --display:  Bahnschrift, "DIN Alternate", "DIN Next LT Pro", D-DIN, "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+            --text:     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            --t-sm:     0.9375rem;                                 /* 15  meta, controls  */
+            --t-base:   1.0625rem;                                 /* 17  body            */
+            --t-lg:     1.25rem;                                   /* 20  lead            */
+            --t-xl:     1.75rem;                                   /* 28  countdown       */
+            --t-2xl:    clamp(2.75rem, 1.5rem + 4vw, 5rem);        /* 44–80 headline      */
+
+            --gutter:   clamp(1rem, 4vw, 2.5rem);
+            --ease:     cubic-bezier(0.2, 0.8, 0.2, 1);
+            --spring:   cubic-bezier(0.3, 1.3, 0.5, 1);
+        }
+        @supports (color: light-dark(#000, #fff)) {
+            :root {
+                color-scheme: light dark;
+                --paper:    light-dark(#eeeff1, #18191c);
+                --ink:      light-dark(#0d0e10, #f3f3f4);
+                --muted:    light-dark(#5d6168, #9da1a9);
+                --line:     light-dark(#d3d5da, #303237);
+                --rim:      light-dark(#000, #35373c);
+                --late-ink: light-dark(#b23c0a, #ff8a57);
+            }
+            [data-theme="light"] { color-scheme: light; }
+            [data-theme="dark"]  { color-scheme: dark; }
+        }
+        body[data-state="late"] { --signal: var(--late); }
+        body[data-state="up"]   { --signal: var(--up); }
+
+        /* -- Base -- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: grid;
+            grid-template: auto 1fr / minmax(0, 1fr);
+            font: 400 var(--t-base)/1.5 var(--text);
+            color: var(--ink);
+            background: var(--paper);
+            -webkit-font-smoothing: antialiased;
+        }
+        [hidden] { display: none !important; }
+        ::selection { background: var(--work); color: #000; }
+        :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .i { width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* -- Header: whose site, what state -- */
+        header {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            padding: 1.25rem var(--gutter);
+        }
+        .state {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem;
+            font-size: var(--t-sm);
+            color: var(--muted);
+            overflow-wrap: anywhere;
+        }
+        .lamp {
+            width: 0.625rem; height: 0.625rem; flex: none;
+            border-radius: 50%;
+            background: var(--signal);
+            box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+        }
+        .host { font-family: var(--display); font-size: var(--t-base); font-weight: 600; letter-spacing: 0.01em; color: var(--ink); }
+        .icon-btn {
+            display: grid; place-items: center;
+            width: 2.5rem; height: 2.5rem; flex: none;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .icon-btn:hover { border-color: var(--muted); }
+
+        /* -- Layout: copy left, clock right; one column on small screens -- */
+        main {
+            width: 100%;
+            max-width: 76rem;
+            margin: 0 auto;
+            padding: clamp(1rem, 3vw, 2rem) var(--gutter) clamp(3rem, 8vw, 6rem);
+            display: grid;
+            align-content: center;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "copy" "clock" "actions" "check";
+            overflow-wrap: anywhere;     /* long hostnames and unbroken custom text */
+        }
+        .copy    { grid-area: copy; }
+        .clock   { grid-area: clock; margin-top: 2.5rem; width: min(100%, 20rem); }
+        .actions { grid-area: actions; margin-top: 2.5rem; }
+        .check   { grid-area: check; margin-top: 1rem; }
+        @media (min-width: 60rem) {
+            main {
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-rows: 1fr auto auto auto 1fr;
+                grid-template-areas: ". clock" "copy clock" "actions clock" "check clock" ". clock";
+                column-gap: clamp(3rem, 8vw, 8rem);
+            }
+            .clock { margin-top: 0; width: clamp(18rem, min(33vw, 56vh), 28rem); align-self: center; }
+        }
+
+        /* -- Copy -- */
+        h1 {
+            font-family: var(--display);
+            font-size: var(--t-2xl);
+            font-weight: 600;
+            line-height: 0.98;
+            letter-spacing: -0.015em;
+            text-wrap: balance;
+        }
+        h1.long { font-size: clamp(2rem, 1.25rem + 2.4vw, 3.25rem); line-height: 1.05; }
+        .lead {
+            margin-top: 1.5rem;
+            max-width: 30em;
+            font-size: var(--t-lg);
+            line-height: 1.5;
+            color: var(--muted);
+            text-wrap: pretty;
+        }
+
+        /* -- The clock: hands set to the ETA, a sector for the wait -- */
+        .dial { display: block; width: 100%; height: auto; overflow: visible; }
+        .face { fill: var(--face); stroke: var(--rim); stroke-width: 1.5; }
+        /* Ticks are dashes on two circles (pathLength = minutes, hours). Dash starts sit between markers so no seam shows. */
+        .mins { fill: none; stroke: #fff; stroke-opacity: 0.45; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0 1 0 1 0 1 0 2; stroke-dashoffset: -1; }
+        .hours { fill: none; stroke: #fff; stroke-width: 14; stroke-dasharray: 0.05 0.95; stroke-dashoffset: -0.475; }
+        .reveal { fill: none; stroke: #fff; stroke-width: 120; stroke-dasharray: 360 360; }
+        .sector {
+            fill: none;
+            stroke: var(--signal);
+            stroke-width: 88;
+            stroke-dasharray: var(--sweep, 0) 360;
+            transform: rotate(calc(var(--from, 0deg) - 90deg));
+        }
+        .hand { stroke: #fff; stroke-linecap: round; transform: rotate(var(--a)); }
+        .hand.h { --a: var(--h, 305deg); stroke-width: 8; }
+        .hand.m { --a: var(--m, 60deg); stroke-width: 5.5; }
+        .ping { fill: none; stroke: var(--signal); stroke-width: 2; opacity: 0; }
+
+        /* Back online: the face turns green and the hands swing into a check mark. */
+        body[data-state="up"] .face { fill: var(--up); stroke: var(--up); }
+        body[data-state="up"] .ticks,
+        body[data-state="up"] .sector { opacity: 0; }
+        body[data-state="up"] .hands { transform: translate(-9px, 30px) scale(1.1); }
+        body[data-state="up"] .hand { stroke-width: 11; }
+
+        .eta { margin-top: 1.75rem; text-align: center; }
+        .eta-line {
+            font-family: var(--display);
+            font-size: var(--t-xl);
+            font-weight: 600;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+        }
+        body[data-state="late"] .eta-line { color: var(--late-ink); }
+        .eta-abs { margin-top: 0.375rem; font-size: var(--t-sm); color: var(--muted); }
+
+        /* -- Actions -- */
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.625rem;
+            min-height: 3rem;
+            padding: 0.75rem 1.5rem 0.75rem 1.25rem;
+            font: 500 var(--t-sm)/1.2 var(--text);
+            color: var(--paper);
+            background: var(--ink);
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .btn:hover { opacity: 0.88; }
+        .btn[aria-disabled="true"] { cursor: progress; }
+        .btn[data-mode="go"] .i-retry,
+        .btn:not([data-mode="go"]) .i-go { display: none; }
+        .link {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: var(--t-sm);
+            color: var(--ink);
+            text-decoration: underline;
+            text-decoration-color: var(--line);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 0.3em;
+        }
+        .link:hover { text-decoration-color: currentColor; }
+        .check { font-size: var(--t-sm); color: var(--muted); }
+
+        /* -- Motion: the clock sets itself once, pings on every check, and answers when the site is back -- */
+        @media (prefers-reduced-motion: no-preference) {
+            .lamp, .face { transition: fill 0.6s, stroke 0.6s, background-color 0.6s; }
+            .ticks, .sector { transition: opacity 0.4s; }
+            .hand, .hands { transition: transform 0.9s var(--spring), stroke-width 0.6s var(--ease); }
+            .intro .face   { animation: rise 0.8s var(--ease) both; }
+            .intro .reveal { animation: draw 1.2s 0.1s var(--ease) both; }
+            .set .hand.h   { animation: set-h 1.5s 0.3s var(--spring) both; }
+            .set .hand.m   { animation: set-m 1.5s 0.3s var(--spring) both; }
+            .set .sector   { animation: draw 1.5s 0.3s var(--ease) both; }
+            .spin .hand.m  { animation: spin 24s linear infinite; }
+            .spin .hand.h  { animation: spin 288s linear infinite; }
+            .ping.go       { animation: ping 1.6s var(--ease); }
+            .btn[aria-disabled="true"] .i-retry { animation: turn 0.9s linear infinite; }
+        }
+        @keyframes rise  { from { opacity: 0; transform: scale(0.9); } }
+        @keyframes draw  { from { stroke-dasharray: 0 360; } }
+        @keyframes set-h { from { transform: rotate(0deg); } }
+        @keyframes set-m { from { transform: rotate(-360deg); } }          /* one extra turn on the way in */
+        @keyframes spin  { to { transform: rotate(calc(var(--a) + 1turn)); } }
+        @keyframes ping  { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.2); } }
+        @keyframes turn  { to { transform: rotate(1turn); } }
+        @media (forced-colors: active) { .lamp, .dial { forced-color-adjust: none; } }
+    </style>
+</head>
+<body data-state="maint">
+
+    <header>
+        <p class="state">
+            <span class="lamp" aria-hidden="true"></span>
+            <span class="host" id="site" hidden></span>
+            <span id="statusText" role="status">Down for maintenance</span>
+        </p>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark mode" hidden>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+        </button>
+    </header>
+
+    <main>
+        <div class="copy">
+            <h1 id="title">We’re making improvements.</h1>
+            <p class="lead" id="message">This site is down for scheduled maintenance and will be back shortly.</p>
+        </div>
+
+        <div class="clock" id="clock">
+            <svg class="dial" id="dial" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+                <defs>
+                    <mask id="reveal" maskUnits="userSpaceOnUse" x="-120" y="-120" width="240" height="240">
+                        <circle class="reveal" r="60" pathLength="360" transform="rotate(-93)"/>
+                    </mask>
+                </defs>
+                <circle class="face" r="118"/>
+                <circle class="sector" r="44" pathLength="360"/>
+                <g class="ticks" mask="url(#reveal)">
+                    <circle class="mins" r="104" pathLength="60"/>
+                    <circle class="hours" r="98" pathLength="12" transform="rotate(15)"/>
+                </g>
+                <g class="hands">
+                    <line class="hand h" y2="-52"/>
+                    <line class="hand m" y2="-84"/>
+                </g>
+                <circle class="ping" r="118"/>
+            </svg>
+            <section class="eta" id="eta" hidden aria-labelledby="etaLabel">
+                <p class="eta-line"><span id="etaLabel">Back in about</span> <span id="etaCount" role="timer"></span></p>
+                <p class="eta-abs" id="etaAbs"></p>
+            </section>
+        </div>
+
+        <div class="actions" id="actions" hidden>
+            <button class="btn" id="retry" type="button">
+                <svg class="i i-retry" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 3.5v3.75h-3.75"/></svg>
+                <svg class="i i-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <span id="retryText">Try again</span>
+            </button>
+            <a class="link" id="statusLink" hidden>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>Status page</a>
+            <a class="link" id="contactLink" hidden>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>Contact us</a>
+        </div>
+        <p class="check" id="check" hidden></p>
+        <p class="sr-only" id="announce" aria-live="polite"></p>
+    </main>
+
+    <!-- Core: pure functions, no DOM. Covered by test.mjs. -->
+    <script id="oops-core">
+        window.OopsKit = (function () {
+            var TITLE = "We're making improvements.";
+            var MESSAGE = 'This site is down for scheduled maintenance and will be back shortly.';
+            var STALE_MS = 24 * 3600 * 1000;           // an ETA this far in the past is a forgotten config, not news
+            var HTTPS = /^https:\/\/[^\s"'<>`]+$/i;
+            var EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+            function clean(v, max) {
+                return v == null ? '' : String(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max);
             }
 
-            function applyTheme(theme) {
-                html.setAttribute('data-theme', theme);
-                icon.textContent = theme === 'dark' ? '☀️' : '🌙';
-                btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-                try { localStorage.setItem(STORAGE_KEY, theme); } catch (_) {}
-            }
-
-            function getInitialTheme() {
+            // Hostname with optional port, IDN to punycode, nothing else survives.
+            function parseHost(raw) {
+                raw = clean(raw, 260).toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
+                if (!raw) return '';
                 try {
-                    const stored = localStorage.getItem(STORAGE_KEY);
-                    if (stored === 'dark' || stored === 'light') return stored;
-                } catch (_) {}
-                return getSystemTheme();
+                    var u = new URL('https://' + raw);
+                    var h = u.hostname.replace(/\.$/, '');
+                    if (!/^[a-z0-9.-]+$/.test(h) || /\.\./.test(h) || (h.indexOf('.') < 1 && h !== 'localhost')) return '';
+                    return h + (u.port ? ':' + u.port : '');
+                } catch (_) { return ''; }
             }
 
-            // Apply on load (no flash)
-            applyTheme(getInitialTheme());
+            // Same-site path only: "/x", never "//host" or "/\host".
+            function parsePath(raw) {
+                raw = clean(raw, 2048);
+                return /^\/(?![\/\\])/.test(raw) ? raw : '';
+            }
 
-            // Toggle on click
-            btn.addEventListener('click', function () {
-                const current = html.getAttribute('data-theme');
-                applyTheme(current === 'dark' ? 'light' : 'dark');
-            });
+            function parseHttps(raw) {
+                raw = clean(raw, 2048);
+                if (!HTTPS.test(raw)) return '';
+                try { return new URL(raw).protocol === 'https:' ? raw : ''; } catch (_) { return ''; }
+            }
 
-            // Sync with OS preference changes (only if user hasn't manually set a preference)
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
-                try {
-                    if (!localStorage.getItem(STORAGE_KEY)) {
-                        applyTheme(e.matches ? 'dark' : 'light');
-                    }
-                } catch (_) {
-                    applyTheme(e.matches ? 'dark' : 'light');
+            function parseEta(raw) {
+                raw = clean(raw, 64);
+                if (!raw) return null;
+                var d = /^\d{10}$/.test(raw) ? new Date(raw * 1000)
+                      : /^\d{13}$/.test(raw) ? new Date(+raw)
+                      : new Date(raw);
+                return isNaN(d) ? null : d;
+            }
+
+            function parseConfig(defaults, search, here) {
+                defaults = defaults || {};
+                here = here || {};
+                var q = new URLSearchParams(search || '');
+                var warnings = [];
+                // A param only overrides the file when it has a value: ?status= must not wipe a configured link.
+                function pick(param, key) {
+                    var v = q.get(param);
+                    return v != null && v.trim() !== '' ? v : defaults[key || param];
                 }
+                function check(name, raw, ok) {
+                    if (clean(raw, 1) && !ok) warnings.push('ignored invalid ' + name + ': ' + clean(raw, 80));
+                }
+
+                var c = { warnings: warnings };
+
+                var pinned = parseHost(defaults.site);
+                var asked = q.get('site');
+                c.site = pinned || parseHost(asked);
+                if (pinned && asked && parseHost(asked) !== pinned) warnings.push('site is pinned to ' + pinned + ' in the file, ignoring ?site=');
+                check('site in the file', defaults.site, pinned);
+                if (!pinned) check('site', asked, c.site);
+
+                c.title   = clean(pick('title'), 120) || TITLE;
+                c.message = clean(pick('msg', 'message'), 280) || MESSAGE;
+
+                var status = pick('status');
+                c.status = parseHttps(status);
+                check('status (https links only)', status, c.status);
+
+                var contact = clean(pick('contact'), 2048);
+                c.contact = EMAIL.test(contact)
+                    ? 'mailto:' + contact + (c.site ? '?subject=' + encodeURIComponent('Question about ' + c.site) : '')
+                    : parseHttps(contact);
+                check('contact (email or https link)', contact, c.contact);
+
+                var etaRaw = clean(pick('eta'), 64);
+                c.eta = /^(1|true|yes|on)$/i.test(q.get('demo')) ? new Date(Date.now() + 2.5 * 3600e3)   // ?demo: always 2h 30m out
+                      : parseEta(etaRaw);
+                check('eta', etaRaw, c.eta);
+                if (c.eta && /\d[T ]\d{1,2}:\d\d/i.test(etaRaw) && !/(z|[+-]\d\d:?\d\d)$/i.test(etaRaw)) {
+                    warnings.push('eta has no timezone, so each visitor reads it in their own. Add Z or an offset like +05:30.');
+                }
+
+                var retry = pick('retry');
+                c.retry = !(retry === false || /^(0|false|off|no)$/i.test(String(retry)));
+                c.retrySeconds = Math.min(3600, Math.max(10, Math.round(+defaults.retrySeconds) || 30));
+
+                var probe = pick('probe');
+                c.probe = parsePath(probe) || '/favicon.ico';
+                check('probe (a path like /favicon.ico)', probe, parsePath(probe));
+
+                var from = q.get('from');
+                c.from = parsePath(from);
+                check('from (a path like /pricing)', from, c.from);
+
+                c.target = '';
+                c.probeUrl = '';
+                if (c.site) {
+                    // Self-hosted on the site itself: come back to the very URL the visitor asked for.
+                    var same = c.site === here.host;
+                    var origin = (same && here.protocol === 'http:' ? 'http:' : 'https:') + '//' + c.site;
+                    var path = c.from || (same ? (here.pathname || '/') + (here.search || '') : '/');
+                    var t = new URL(path, origin + '/');
+                    c.target = t.origin === new URL(origin).origin ? t.href : origin + '/';
+                    c.probeUrl = origin + c.probe;
+                }
+                return c;
+            }
+
+            // "1h 30m", "45m", "2d 3h". Whole minutes, never "0m". Time left rounds up, lateness rounds down:
+            // neither promises more than is true.
+            function span(ms, round) {
+                var mins = Math.max(1, round(ms / 60000));
+                var d = Math.floor(mins / 1440), h = Math.floor(mins / 60) % 24, m = mins % 60;
+                return d ? d + 'd ' + h + 'h' : h ? h + 'h ' + m + 'm' : m + 'm';
+            }
+
+            function etaState(eta, now) {
+                if (!eta) return { kind: 'none' };
+                var ms = eta - now;
+                if (ms > 0) return { kind: 'ahead', text: span(ms, Math.ceil) };
+                if (-ms > STALE_MS) return { kind: 'none', stale: true };
+                return { kind: 'late', text: span(-ms, Math.floor) };
+            }
+
+            // Degrees from 12 o'clock for the hour hand at a moment, in the visitor's time.
+            function hourAngle(d) {
+                return (d.getHours() % 12) * 30 + (d.getMinutes() + d.getSeconds() / 60) / 2;
+            }
+
+            // The dial, set like the clock sign on a shop door: hands at the ETA, and a sector on the hour scale
+            // between now and then. Once late, the sector runs from the ETA to now instead. A wait longer than
+            // the 12 hours a dial can show gets no sector.
+            function dial(eta, now) {
+                var sweep = Math.abs(eta - now) / 120000;     // 12h is 360°, so a degree is 2 minutes
+                return {
+                    hour: hourAngle(eta),
+                    minute: (eta.getMinutes() + eta.getSeconds() / 60) * 6,
+                    from: hourAngle(new Date(Math.min(eta, now))),
+                    sweep: sweep > 360 ? 0 : sweep
+                };
+            }
+
+            // In the visitor's own time zone, said plainly: "3:00 PM today, your time (India Standard Time)",
+            // "… tomorrow, …", otherwise "Sat, Oct 24, 3:00 PM, …", year only when it differs.
+            function formatWhen(date, now, locale) {
+                var n = new Date(now), d = date.toDateString();
+                var tmrw = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toDateString();
+                var day = d === n.toDateString() ? ' today' : d === tmrw ? ' tomorrow' : '';
+                var o = { hour: 'numeric', minute: '2-digit' };
+                if (!day) { o.weekday = 'short'; o.month = 'short'; o.day = 'numeric'; }
+                if (date.getFullYear() !== n.getFullYear()) o.year = 'numeric';
+                try {
+                    var zone = new Intl.DateTimeFormat(locale, { timeZoneName: 'long' }).formatToParts(date)
+                        .filter(function (p) { return p.type === 'timeZoneName'; })[0];
+                    return new Intl.DateTimeFormat(locale, o).format(date) + day + ', your time' + (zone ? ' (' + zone.value + ')' : '');
+                } catch (_) { return date.toLocaleString() + ', your time'; }
+            }
+
+            function ago(seconds) {
+                var s = Math.max(0, Math.round(seconds));
+                if (s < 5) return 'just now';
+                if (s < 60) return s + ' seconds ago';
+                var m = Math.round(s / 60);
+                return m + (m === 1 ? ' minute ago' : ' minutes ago');
+            }
+
+            return { parseConfig: parseConfig, parseHost: parseHost, parsePath: parsePath, etaState: etaState, dial: dial, formatWhen: formatWhen, ago: ago };
+        })();
+    </script>
+
+    <!-- Page: wires the core to the DOM -->
+    <script>
+        (function () {
+            var K = window.OopsKit;
+            var $ = function (id) { return document.getElementById(id); };
+            var html = document.documentElement, body = document.body;
+
+            var el = {};
+            ['site', 'statusText', 'title', 'message', 'clock', 'dial', 'eta', 'etaLabel', 'etaCount', 'etaAbs',
+             'actions', 'retry', 'retryText', 'statusLink', 'contactLink', 'check', 'announce', 'themeToggle', 'favicon']
+                .forEach(function (id) { el[id] = $(id); });
+            var hands = el.dial.querySelectorAll('.hand'), ring = el.dial.querySelector('.ping');
+
+            var LABEL = { maint: 'Down for maintenance', late: 'Running late', up: 'Back online' };
+            var TAB = { maint: '%23000', late: '%23ff5c1a', up: '%2310a957' };   // favicon disc per state
+            function text(node, s) {                         // typographic apostrophes; no churn for live regions
+                s = s.replace(/(\w)'(\w)/g, '$1’$2');
+                if (node.textContent !== s) node.textContent = s;
+            }
+            function setState(state) {
+                if (body.dataset.state === state) return;
+                body.dataset.state = state;
+                text(el.statusText, LABEL[state]);
+                el.favicon.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7.5' fill='" +
+                    TAB[state] + "'/><path d='" + (state === 'up' ? 'M4.8 8.2l2.2 2.2 4.2-4.6' : 'M8 8 5.5 6M8 8l2.5-4') +
+                    "' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+            }
+            function announce(s) { el.announce.textContent = ''; setTimeout(function () { el.announce.textContent = s; }, 60); }
+            function setVar(name, v) { el.dial.style.setProperty(name, v); }
+            function link(a, href) { if (href) a.href = href; else a.removeAttribute('href'); a.hidden = !href; }
+
+            var C, auto, up, seenDown, checking, clicked, lastCheck, wasLate, staleWarned, timer, leave, dialKey, gen = 0;
+
+            /* ---------- Settings ---------- */
+            // Runs once on load. The local tuner runs it again with new settings, so it resets everything it sets.
+            function apply(search, replay) {
+                C = K.parseConfig(window.OOPS_CONFIG, search, location);
+                C.warnings.forEach(function (w) { console.warn('oopsKit: ' + w); });
+                gen++;                                           // a check still out belongs to the old settings
+                clearTimeout(timer);
+                clearTimeout(leave);
+                var wasUp = up;
+                up = seenDown = checking = clicked = false;
+                lastCheck = 0;
+                wasLate = null;
+                staleWarned = false;
+                auto = !!(C.site && C.retry);
+
+                text(el.title, C.title);
+                el.title.classList.toggle('long', C.title.length > 48);
+                text(el.message, C.message);
+                document.title = C.site ? C.site + ' is down for maintenance' : 'Down for maintenance';
+                el.site.textContent = C.site;
+                el.site.hidden = !C.site;
+                link(el.statusLink, C.status);
+                link(el.contactLink, C.contact);
+                text(el.retryText, 'Try again');
+                el.retry.removeAttribute('data-mode');
+                el.retry.removeAttribute('aria-disabled');
+                el.actions.hidden = false;
+                el.check.hidden = !auto;
+                text(el.check, '');
+
+                // The clock draws itself: set to the ETA when there is one, turning slowly while there isn't.
+                var key = C.eta ? +C.eta : 0;
+                if (replay || wasUp || key !== dialKey) {
+                    dialKey = key;
+                    [].forEach.call(hands, function (hand) { hand.style.removeProperty('--a'); });
+                    el.clock.classList.remove('intro', 'set', 'spin');
+                    el.dial.getBoundingClientRect();             // restart the animations
+                    el.clock.classList.add('intro', K.etaState(C.eta, Date.now()).kind === 'none' ? 'spin' : 'set');
+                }
+                renderEta();
+                check(false);
+                return C;
+            }
+
+            /* ---------- ETA and the dial ---------- */
+            function renderEta() {
+                if (up) return;
+                var now = Date.now(), s = K.etaState(C.eta, now), late = s.kind === 'late';
+                el.eta.hidden = s.kind === 'none';
+                if (s.stale && !staleWarned) { staleWarned = true; console.warn('oopsKit: eta is over 24 hours in the past, hiding the countdown.'); }
+                if (s.kind !== 'none') {
+                    text(el.etaLabel, late ? 'Running behind by' : 'Back in about');
+                    text(el.etaCount, s.text);
+                    text(el.etaAbs, (late ? 'We planned to finish by ' : 'Expected by ') + K.formatWhen(C.eta, now) + '.');
+                    var d = K.dial(C.eta, now);
+                    setVar('--h', d.hour + 'deg');
+                    setVar('--m', d.minute + 'deg');
+                    setVar('--from', d.from + 'deg');
+                    setVar('--sweep', d.sweep);
+                } else {
+                    setVar('--sweep', 0);
+                    el.dial.style.removeProperty('--h');
+                    el.dial.style.removeProperty('--m');
+                }
+                setState(late ? 'late' : 'maint');
+                if (late && wasLate === false) check(false);        // the moment the ETA passes is a good time to look
+                wasLate = late;
+            }
+
+            // Back online: the hands swing clockwise from wherever they are into a check mark.
+            function toCheck() {
+                var at = [].map.call(hands, function (hand) {
+                    var m = getComputedStyle(hand).transform.match(/-?[\d.]+(e-?\d+)?/g);   // matrix(cos, sin, …)
+                    return m ? Math.atan2(+m[1], +m[0]) * 180 / Math.PI : 0;
+                });
+                [].forEach.call(hands, function (hand, i) { hand.style.setProperty('--a', at[i] + 'deg'); });
+                el.clock.classList.remove('intro', 'set', 'spin');
+                el.dial.getBoundingClientRect();                     // commit the frozen angles, then turn
+                [-45, 40].forEach(function (to, i) {                 // short hand up-left, long hand up-right
+                    hands[i].style.setProperty('--a', to + 360 * Math.ceil((at[i] - to) / 360) + 'deg');
+                });
+            }
+
+            /* ---------- Auto-return ---------- */
+            // An <img> probe works cross-origin without CORS. While you're down, the probe URL is a 503 or a redirect
+            // to this HTML page, so the image errors. Once you're back it decodes and loads.
+            function probe() {
+                return new Promise(function (resolve) {
+                    var img = new Image(), t;
+                    function done(ok) { clearTimeout(t); img.onload = img.onerror = null; resolve(ok); }
+                    t = setTimeout(function () { done(false); }, 8000);
+                    img.onload  = function () { done(true); };
+                    img.onerror = function () { done(false); };
+                    img.src = C.probeUrl + (C.probeUrl.indexOf('?') === -1 ? '?' : '&') + 'oopskit=' + Date.now();
+                });
+            }
+
+            // Each check sends a ring out from the dial.
+            function ping() { ring.classList.remove('go'); ring.getBoundingClientRect(); ring.classList.add('go'); }
+
+            function paintCheck(prefix) {
+                if (!auto || up) return;
+                text(el.check, (prefix || '') + (
+                    !navigator.onLine ? "You're offline. We'll check again when you reconnect."
+                    : checking && !lastCheck ? 'Checking…'
+                    : "We'll take you back automatically when it's up." +
+                      (lastCheck ? ' Last checked ' + K.ago((Date.now() - lastCheck) / 1000) + '.' : '')));
+            }
+
+            function schedule() {
+                clearTimeout(timer);
+                if (auto && !up && !document.hidden && navigator.onLine) {
+                    timer = setTimeout(function () { check(false); }, C.retrySeconds * 1000);
+                }
+            }
+
+            // Background checks are silent. Only a click dims the button and reports the result;
+            // a click during a background check takes that check's result.
+            function check(manual) {
+                if (!auto || up) return;
+                if (manual) { clicked = true; el.retry.setAttribute('aria-disabled', 'true'); }  // not `disabled`: keeps keyboard focus
+                if (checking) return;
+                if (!navigator.onLine) { el.retry.removeAttribute('aria-disabled'); clicked = false; paintCheck(); return; }  // 'online' resumes
+                checking = true;
+                ping();
+                paintCheck();
+                var g = gen;
+                probe().then(function (ok) {
+                    if (g !== gen) return;
+                    var report = clicked;
+                    checking = false;
+                    clicked = false;
+                    lastCheck = Date.now();
+                    el.retry.removeAttribute('aria-disabled');
+                    if (ok) {
+                        if (!seenDown) console.info('oopsKit: ' + C.probeUrl + ' loaded on the first check, so visitors are not redirected. ' +
+                            'If you are still under maintenance, your redirect or 503 does not cover the probe path.');
+                        return back(seenDown);
+                    }
+                    seenDown = true;
+                    if (report) { paintCheck('Still down. '); announce('Still down for maintenance.'); }
+                    else paintCheck();
+                    schedule();
+                });
+            }
+
+            // Redirect only on a down-to-up transition. A probe that loads on the very first try means the
+            // maintenance is already over, or the probe isn't covered by the redirect. Redirecting then would
+            // bounce visitors in a loop, so offer a link instead.
+            function back(redirect) {
+                up = true;
+                clearTimeout(timer);
+                el.eta.hidden = true;
+                el.check.hidden = true;
+                toCheck();
+                setState('up');
+                text(el.title, "We're back.");
+                el.title.classList.remove('long');
+                text(el.message, redirect ? 'Maintenance is over. Taking you there now.' : 'Maintenance is over.');
+                text(el.retryText, 'Go to ' + (C.site || 'the site'));
+                el.retry.dataset.mode = 'go';
+                document.title = C.site ? C.site + ' is back online' : 'Back online';
+                if (redirect) leave = setTimeout(function () { location.replace(C.target); }, 1200);  // let the check land first
+            }
+
+            el.retry.addEventListener('click', function () {
+                if (el.retry.getAttribute('aria-disabled')) return;
+                if (up || (C.site && !auto)) location.assign(C.target);
+                else if (auto) check(true);
+                else location.reload();
             });
+
+            // Set up once; they read whatever settings are current.
+            setInterval(function () { if (!document.hidden && C.eta) renderEta(); }, 1000);
+            setInterval(function () { if (!document.hidden && !checking) paintCheck(); }, 5000);
+            // Hidden tabs don't poll. Coming back to the tab checks right away.
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) { clearTimeout(timer); return; }
+                if (C.eta) renderEta();
+                if (Date.now() - lastCheck > 5000) check(false); else schedule();
+            });
+            window.addEventListener('online',  function () { check(false); });
+            window.addEventListener('offline', function () { clearTimeout(timer); paintCheck(); });
+            window.addEventListener('pageshow', function (e) { if (e.persisted) check(false); });  // back/forward cache
+
+            /* ---------- Theme ---------- */
+            var canTheme = !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000, #fff)'));
+            var mq = window.matchMedia('(prefers-color-scheme: dark)');
+            var metas = document.querySelectorAll('meta[name="theme-color"]');
+            function effective() { return html.dataset.theme || (mq.matches ? 'dark' : 'light'); }
+            function paintTheme() {
+                var label = effective() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+                el.themeToggle.setAttribute('aria-label', label);
+                el.themeToggle.title = label;
+                var bg = getComputedStyle(body).backgroundColor;   // browser chrome follows the real page color
+                for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', bg);
+            }
+            function setTheme(t) { if (t) html.dataset.theme = t; else delete html.dataset.theme; paintTheme(); }
+            if (canTheme) {
+                el.themeToggle.hidden = false;
+                el.themeToggle.addEventListener('click', function () {
+                    var next = effective() === 'dark' ? 'light' : 'dark';
+                    setTheme(next);
+                    try { localStorage.setItem('theme-preference', next); } catch (_) {}
+                });
+            }
+            if (mq.addEventListener) mq.addEventListener('change', paintTheme);
+            else if (mq.addListener) mq.addListener(paintTheme);
+            paintTheme();
+
+            apply(location.search);
+            window.OopsPage = { apply: apply, config: function () { return C; }, back: function () { if (!up) back(false); }, theme: setTheme };
+        })();
+    </script>
+
+    <!-- Tuner: a settings panel for local copies only (file:// or localhost), to try every option and see it live.
+         Visitors never get it. Delete this block to remove it. -->
+    <script>
+        (function () {
+            if (location.protocol !== 'file:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+            var P = window.OopsPage, D = window.OOPS_CONFIG, root = document.documentElement, body = document.body;
+            var F = window.OopsKit.parseConfig({}, '', {});      // built-in defaults, left out of links
+            var HOSTED = 'https://thinkdj.github.io/oopsKit/';
+
+            var css = document.createElement('style');
+            css.textContent = [
+                '.tune-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 10; display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--paper); background: var(--ink); border: 0; border-radius: 50%; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); }',
+                '.tune-fab .i { width: 1.375rem; height: 1.375rem; }',
+                '.tuner { position: fixed; inset: 0 0 0 auto; z-index: 10; display: flex; flex-direction: column; width: min(24rem, 100vw); color: var(--ink); background: #fff; background: light-dark(#fff, #222327); border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgb(0 0 0 / 0.1); }',
+                '.tune-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem 1rem; border-bottom: 1px solid var(--line); }',
+                '.tune-head h2 { font: 600 1.375rem/1.2 var(--display); }',
+                '.tune-head p, .tune-body label, .tune-body legend, .tune-body summary { font-size: 0.8125rem; color: var(--muted); }',
+                '.tune-body { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 1.125rem; padding: 1.25rem; }',
+                '.tune-body label { display: grid; gap: 0.375rem; }',
+                '.tune-body fieldset { display: grid; gap: 0.75rem; border: 0; }',
+                '.tune-body details > label { margin-top: 0.75rem; }',
+                '.tune-body legend { padding: 0; margin-bottom: 0.375rem; }',
+                '.tune-body summary { cursor: pointer; }',
+                '.tune-body input:not([type="checkbox"], [type="radio"]), .tune-body textarea { width: 100%; padding: 0.5rem 0.75rem; font: 400 0.9375rem/1.4 var(--text); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0.625rem; }',
+                '.tune-body textarea { resize: vertical; }',
+                '.tuner input { accent-color: var(--ink); }',
+                '.tune-body .tune-check { display: flex; align-items: center; gap: 0.625rem; font-size: var(--t-sm); color: var(--ink); }',
+                '.tune-body .tune-check input { width: 1.125rem; height: 1.125rem; }',
+                '.chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }',
+                '.chips button, .tune-foot button { padding: 0.4375rem 0.875rem; font: 500 0.8125rem/1.2 var(--text); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }',
+                '.chips button:hover, .tune-foot button:hover { border-color: var(--muted); }',
+                '.seg { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }',
+                '.tune-body .seg label { flex: 1; display: block; padding: 0.375rem; text-align: center; font-size: var(--t-sm); color: var(--ink); border-radius: 999px; cursor: pointer; }',
+                '.seg input { position: absolute; opacity: 0; pointer-events: none; }',
+                '.tune-body .seg label:has(:checked) { color: var(--paper); background: var(--ink); }',
+                '.seg label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }',
+                '.tune-warn { white-space: pre-line; font-size: 0.8125rem; color: var(--late-ink); }',
+                '.tune-warn:empty { display: none; }',
+                '.tune-foot { display: flex; gap: 0.5rem; padding: 1rem 1.25rem; border-top: 1px solid var(--line); }',
+                '.tune-foot button { flex: 1; padding: 0.625rem; }',
+                '.tune-foot button:first-child { color: var(--paper); background: var(--ink); border-color: var(--ink); }',
+                // On a wide screen the page shrinks beside the panel, so you still see the whole layout.
+                '@media (min-width: 56.25rem) { body.tuning { padding-right: 24rem; } body.tuning > header, body.tuning > main { zoom: var(--tune-zoom, 1); } }',
+                '@media (prefers-reduced-motion: no-preference) { .tuner:not([hidden]) { animation: tune-in 0.25s var(--ease); } }',
+                '@keyframes tune-in { from { transform: translateX(100%); } }'
+            ].join('\n');
+            document.head.appendChild(css);
+
+            body.insertAdjacentHTML('beforeend', [
+                '<button class="tune-fab" type="button" aria-label="Tune this page" aria-expanded="false" aria-controls="tuner">',
+                '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>',
+                '<aside class="tuner" id="tuner" aria-labelledby="tuneTitle" hidden>',
+                '<div class="tune-head"><div><h2 id="tuneTitle">Tune</h2><p>Local preview. Visitors never see this panel.</p></div>',
+                '<button class="icon-btn" type="button" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>',
+                '<form class="tune-body" autocomplete="off">',
+                '<label>Site<input name="site" placeholder="example.com" spellcheck="false"></label>',
+                '<label>Headline<input name="title" maxlength="120"></label>',
+                '<label>Message<textarea name="message" rows="3" maxlength="280"></textarea></label>',
+                '<fieldset><legend>Back by</legend><input name="eta" type="datetime-local" aria-label="Back by">',
+                '<div class="chips"><button type="button" data-eta="15">In 15m</button><button type="button" data-eta="90">In 1h 30m</button>',
+                '<button type="button" data-eta="-20">20m late</button><button type="button" data-eta="">No time</button></div></fieldset>',
+                '<label>Status page<input name="status" type="url" placeholder="https://status.example.com" spellcheck="false"></label>',
+                '<label>Contact<input name="contact" placeholder="hello@example.com or a https link" spellcheck="false"></label>',
+                '<label class="tune-check"><input name="retry" type="checkbox">Send visitors back when the site is up</label>',
+                '<details><summary>Advanced</summary>',
+                '<label>Check every (seconds)<input name="retrySeconds" type="number" min="10" max="3600" step="5"></label>',
+                '<label>Probe image<input name="probe" placeholder="/favicon.ico" spellcheck="false"></label>',
+                '<label>Return path<input name="from" placeholder="/pricing" spellcheck="false"></label></details>',
+                '<fieldset><legend>Theme</legend><div class="seg"><label><input type="radio" name="theme" value="auto">Auto</label>',
+                '<label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></div></fieldset>',
+                '<fieldset><legend>Preview</legend><div class="chips"><button type="button" data-do="replay">Replay intro</button>',
+                '<button type="button" data-do="back">Show back online</button></div></fieldset>',
+                '<p class="tune-warn" aria-live="polite"></p></form>',
+                '<div class="tune-foot"><button type="button" data-copy="link">Copy link</button><button type="button" data-copy="config">Copy config</button></div>',
+                '</aside>'
+            ].join(''));
+            var fab = body.querySelector('.tune-fab'), panel = document.getElementById('tuner'), form = panel.querySelector('form'), f = form.elements;
+            var warn = panel.querySelector('.tune-warn');
+
+            function local(d) { return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }  // for datetime-local
+            function enc(v) { return encodeURIComponent(v).replace(/%(3A|2F|40)/g, decodeURIComponent); }      // keep : / @ readable
+
+            // Start from the settings in effect: the file's config with the URL on top.
+            var C = P.config();
+            f.site.value = C.site;
+            f.title.value = C.title;
+            f.message.value = C.message;
+            f.eta.value = C.eta ? local(C.eta) : '';
+            f.status.value = C.status;
+            f.contact.value = C.contact.replace(/^mailto:([^?]*).*$/, '$1');
+            f.retry.checked = C.retry;
+            f.retrySeconds.value = C.retrySeconds;
+            f.probe.value = C.probe;
+            f.from.value = C.from;
+
+            // The form is the config: write it into OOPS_CONFIG and run the page again with it.
+            function read() {
+                var eta = f.eta.value && new Date(f.eta.value);
+                D.site = f.site.value.trim();
+                D.title = f.title.value.trim();
+                D.message = f.message.value.trim();
+                D.eta = eta && !isNaN(eta) ? eta.toISOString().replace('.000Z', 'Z') : '';
+                D.status = f.status.value.trim();
+                D.contact = f.contact.value.trim();
+                D.retry = f.retry.checked;
+                D.retrySeconds = +f.retrySeconds.value || 30;
+                D.probe = f.probe.value.trim() || F.probe;
+            }
+            // The same settings as URL parameters, for the hosted copy and the address bar.
+            function query() {
+                var q = [];
+                function add(k, v) { if (v) q.push(k + '=' + enc(v)); }
+                add('site', D.site);
+                add('from', f.from.value.trim());
+                add('eta', D.eta);
+                add('status', D.status);
+                add('contact', D.contact);
+                if (D.title !== F.title) add('title', D.title);
+                if (D.message !== F.message) add('msg', D.message);
+                if (D.probe !== F.probe) add('probe', D.probe);
+                if (!D.retry) add('retry', '0');
+                if (f.theme.value !== 'auto') add('theme', f.theme.value);
+                return q.length ? '?' + q.join('&') : '';
+            }
+            function sync() { read(); try { history.replaceState(null, '', location.pathname + query()); } catch (_) {} }
+            function update(replay) {
+                sync();
+                var from = f.from.value.trim();
+                warn.textContent = P.apply(from ? '?from=' + encodeURIComponent(from) : '', replay).warnings.join('\n');
+            }
+            function config() {
+                return 'window.OOPS_CONFIG = {\n' + ['site', 'title', 'message', 'eta', 'status', 'contact', 'retry', 'retrySeconds', 'probe']
+                    .map(function (k) { return '    ' + k + ': ' + JSON.stringify(D[k]); }).join(',\n') + '\n};';
+            }
+            function copy(button, s) {
+                var label = button.dataset.copy === 'link' ? 'Copy link' : 'Copy config';
+                (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () {
+                    button.textContent = 'Copied';
+                    setTimeout(function () { button.textContent = label; }, 1200);
+                }, function () { warn.textContent = s; });                   // no clipboard: show it to copy by hand
+            }
+
+            var wait;
+            form.addEventListener('input', function (e) {
+                if (e.target.name === 'theme') {
+                    var auto = e.target.value === 'auto';
+                    P.theme(auto ? '' : e.target.value);
+                    if (auto) try { localStorage.removeItem('theme-preference'); } catch (_) {}
+                    return sync();
+                }
+                clearTimeout(wait);                              // hostnames wait a little longer: each one is probed
+                wait = setTimeout(update, /^(site|probe)$/.test(e.target.name) ? 600 : 150);
+            });
+            form.addEventListener('submit', function (e) { e.preventDefault(); });
+            panel.addEventListener('click', function (e) {
+                var b = e.target.closest('button');
+                if (!b) return;
+                if (b.dataset.eta != null) {
+                    f.eta.value = b.dataset.eta ? local(new Date(Date.now() + b.dataset.eta * 6e4)) : '';
+                    update();
+                }
+                if (b.dataset.do === 'replay') update(true);
+                if (b.dataset.do === 'back') P.back();
+                if (b.dataset.copy) { read(); copy(b, b.dataset.copy === 'link' ? HOSTED + query() : config()); }
+                if (b.hasAttribute('data-close')) open(false);
+            });
+
+            function fit() {
+                var z = body.classList.contains('tuning') && innerWidth >= 900 ? (innerWidth - panel.offsetWidth) / innerWidth : 1;
+                root.style.setProperty('--tune-zoom', z);
+            }
+            function open(on, quiet) {
+                panel.hidden = !on;
+                fab.hidden = on;
+                fab.setAttribute('aria-expanded', String(on));
+                body.classList.toggle('tuning', on);
+                f.theme.value = root.dataset.theme || 'auto';
+                fit();
+                try { sessionStorage.setItem('oops-tuner', on ? '1' : ''); } catch (_) {}
+                if (!quiet) (on ? f.site : fab).focus();
+            }
+            fab.addEventListener('click', function () { open(true); });
+            panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+            addEventListener('resize', fit);
+            try { if (sessionStorage.getItem('oops-tuner')) open(true, true); } catch (_) {}
         })();
     </script>
 </body>
